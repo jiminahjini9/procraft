@@ -768,8 +768,8 @@ private const val CURSOR_FILL_SEEN = 0.1f
 fun GlobalHoverDot(vm: CanvasViewModel) {
     val at = vm.hoverDotAt ?: return
     androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-        drawCircle(Color.White, 6.dp.toPx(), at, style = Stroke(2.dp.toPx()))
-        drawCircle(Color.Black, 4.dp.toPx(), at)
+        drawCircle(Color.White, 2.dp.toPx(), at, style = Stroke(1.dp.toPx()))
+        drawCircle(Color.Black, 1.dp.toPx(), at)
     }
 }
 
