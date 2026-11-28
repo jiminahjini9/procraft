@@ -352,6 +352,8 @@ class CanvasSurfaceView(context: Context, private val vm: CanvasViewModel) : Sur
         if (penButton(e)) return true
         predictor.record(e)
         if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+            // pen is down painting: hide the global hover dot (brush cursor takes over)
+            vm.showHoverDot(null)
             // the strokes' sound, resting while none was drawn, wakes for this one
             vm.canvasTouched()
             // Continue filling on a layer that takes no fill: the dialog says why, and the touch does nothing
@@ -530,6 +532,7 @@ class CanvasSurfaceView(context: Context, private val vm: CanvasViewModel) : Sur
                 session?.setTouchPenHovering(false)?.let(::obey)
                 penHovering = false
                 vm.showCursor(null)
+                vm.showHoverDot(null)
                 vm.showLiquifyRing(null)
             }
         }
@@ -544,6 +547,8 @@ class CanvasSurfaceView(context: Context, private val vm: CanvasViewModel) : Sur
     private fun mouseHover(e: MotionEvent): Boolean {
         val at = Offset(e.x, e.y)
         val gone = e.actionMasked == MotionEvent.ACTION_HOVER_EXIT || vm.overInterface(at)
+        // global dot follows the mouse/pen everywhere, even over the interface
+        vm.showHoverDot(at.takeUnless { e.actionMasked == MotionEvent.ACTION_HOVER_EXIT })
         if (gone || !painting()) vm.showCursor(null) else vm.showCursor(at, hovering = true)
         if (vm.adjustment == Adjustment.LIQUIFY) vm.showLiquifyRing(at.takeUnless { gone })
         return true
@@ -554,6 +559,9 @@ class CanvasSurfaceView(context: Context, private val vm: CanvasViewModel) : Sur
         // a spray can's sound (a plugin's) rattles shaken above the canvas
         if (vm.strokeSoundOn) session?.soundHover(at.x, at.y)
         penHovering = true
+        // global dot follows the pen everywhere, even over the bars/panels
+        // (the brush cursor below is still hidden over the interface, by design)
+        vm.showHoverDot(at)
         // not over the bars or an open panel, where the gaps between their buttons and rows come
         // here and the buttons don't: it came and went as the pen crossed them, drawn under them
         val over = vm.overInterface(at)

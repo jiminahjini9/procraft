@@ -144,6 +144,33 @@ private fun ScreensShown(vm: CanvasViewModel, keptClear: Clearance) {
                             if (off) vm.sliderPanel = null
                         }
                     }
+                }
+                // global hover dot: observe (never consume) stylus/mouse hover
+                // at the root, so the dot follows the pen over bars and open
+                // panels too — places the canvas view never hears about.
+                // Position is in this Box's coordinates, the same space the
+                // canvas view and the dot canvas draw in.
+                .pointerInput(vm) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                            val change = event.changes.firstOrNull() ?: continue
+                            when (event.type) {
+                                androidx.compose.ui.input.pointer.PointerEventType.Enter,
+                                androidx.compose.ui.input.pointer.PointerEventType.Move -> {
+                                    // finger touches have no hover; only stylus/mouse do
+                                    if (change.type == androidx.compose.ui.input.pointer.PointerType.Stylus ||
+                                        change.type == androidx.compose.ui.input.pointer.PointerType.Mouse
+                                    ) {
+                                        vm.showHoverDot(androidx.compose.ui.geometry.Offset(change.position.x, change.position.y))
+                                    }
+                                }
+                                androidx.compose.ui.input.pointer.PointerEventType.Exit -> vm.showHoverDot(null)
+                                androidx.compose.ui.input.pointer.PointerEventType.Press -> vm.showHoverDot(null)
+                                else -> Unit
+                            }
+                        }
+                    }
                 },
         ) {
             AndroidView(factory = { CanvasSurfaceView(it, vm) }, modifier = Modifier.fillMaxSize())
@@ -616,6 +643,9 @@ private fun ScreensShown(vm: CanvasViewModel, keptClear: Clearance) {
             DropDot(vm)
             // and the panels' menus drawn in the window, as popups would be
             MenuLayerHost(menuLayer)
+            // global hover dot, last so it draws over everything: canvas,
+            // bars, panels, menus. See GlobalHoverDot in Chrome.kt.
+            GlobalHoverDot(vm)
         }
     }
 }

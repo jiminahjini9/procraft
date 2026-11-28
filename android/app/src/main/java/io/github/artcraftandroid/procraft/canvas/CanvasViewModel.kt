@@ -427,6 +427,19 @@ class CanvasViewModel(app: Application) : AndroidViewModel(app) {
     var cursorRadius by mutableStateOf(0f)
         private set
 
+    /**
+     * Global hover dot: a small black dot with a white outline, shown over ALL
+     * of the interface (canvas, bars, and open panels), unlike the brush
+     * cursor, which is deliberately hidden over the interface (see
+     * CanvasSurfaceView.hovered / overInterface). Raw hover position, no
+     * brush-size transform, so it sits exactly under the pen tip.
+     * Set from the root Compose hover observer (AppRoot) and from
+     * CanvasSurfaceView hover; hidden on hover-exit and while the pen
+     * is down painting.
+     */
+    var hoverDotAt by mutableStateOf<Offset?>(null)
+    fun showHoverDot(p: Offset?) { hoverDotAt = p }
+
     /** The current brush's own outline, used when the cursor's style is per brush: 0 none, 1 contrast, 2 the colour. */
     var cursorOutline by mutableStateOf(1)
         private set

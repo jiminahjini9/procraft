@@ -756,6 +756,23 @@ fun BrushCursor(vm: CanvasViewModel) {
 /** A hover fill drawn at least this strong (the brush's opacity) shows by itself. */
 private const val CURSOR_FILL_SEEN = 0.1f
 
+/**
+ * Global hover dot: a small black dot with a white outline, the size of a
+ * period, drawn over everything (canvas, bars, open panels, menus) at the
+ * pen/mouse hover position. Unlike BrushCursor, it is NOT hidden over the
+ * interface — that is the whole point: the pen's position stays visible
+ * while choosing tools, brushes, and colours. It consumes nothing and
+ * draws nothing while the pen is down (see showHoverDot).
+ */
+@Composable
+fun GlobalHoverDot(vm: CanvasViewModel) {
+    val at = vm.hoverDotAt ?: return
+    androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+        drawCircle(Color.White, 6.dp.toPx(), at, style = Stroke(2.dp.toPx()))
+        drawCircle(Color.Black, 4.dp.toPx(), at)
+    }
+}
+
 /** How strongly the hover fill shows: the opacity painted with ([opacity]), times what the brush's estimated hover pressure leaves of it ([atPressure]). */
 internal fun hoverFillStrength(opacity: Float, atPressure: Float): Float = opacity.coerceIn(0f, 1f) * atPressure.coerceIn(0f, 1f)
 
